@@ -1,7 +1,3 @@
-Your idea is interesting because it shifts astrology from a **planet-centric model** ("What is Jupiter doing?") to a **lagna activation model** ("Which version of me is currently active?").
-
-The strongest way to introduce it is not as a replacement for astrology, but as a **projection framework**.
-
 # Gopada Paddhati – An Integrated Framework for Horoscopy, Muhurtha, and Prashna
 
 ## Introduction
