@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPL Lagna Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6fa;--card:#fff;--ink:#1b2233;--mut:#727a8c;--line:#e7e9f1;--line2:#eef0f6;
+  --acc:#6d5bd0;--accs:#efeaff;--acc2:#5646b8;
+  --su:#b86830;--ma:#b03838;--ju:#b88030;--sa:#7090b8;--mo:#5a6b8c;--me:#0e7a4f;--ve:#b0407a;
+  --vg-bg:#dcfce7;--g-bg:#dbeafe;--n-bg:#f1f5f9;--b-bg:#ffedd5;--vb-bg:#fee2e2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:12px;line-height:1.4;padding:8px 10px}
+.app{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.bar{display:flex;align-items:center;gap:8px}
+.ttl{font-size:14px;font-weight:700;letter-spacing:-.2px;white-space:nowrap}
+.ttl small{font-size:9.5px;color:var(--mut);font-weight:600;margin-left:5px}
+.badge{font-size:10px;font-weight:600;color:var(--acc);background:var(--accs);border-radius:12px;padding:3px 9px;white-space:nowrap}
+.spacer{flex:1}
+.tbtn{font-family:inherit;font-size:11px;font-weight:600;border:1px solid var(--line);border-radius:7px;padding:5px 11px;background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+.tbtn:hover{background:#f2f2f9}.tbtn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.tbtn.pri:hover{background:var(--acc2)}
+.panchbar{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:10px;color:var(--mut);background:#faf9ff;border:1px solid var(--line);border-radius:7px;padding:5px 9px}
+.panchbar b{color:var(--ink)}.panchbar i{color:var(--line);font-style:normal}.panchbar span{color:var(--ink);font-weight:600}
+
+.board{display:grid;grid-template-columns:242px 1fr;gap:10px;align-items:start}
+.col-l{display:flex;flex-direction:column;gap:8px;position:sticky;top:8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.ttl2{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--acc);margin-bottom:7px;display:flex;align-items:center;justify-content:space-between}
+.ttl2 .sub{font-weight:600;color:var(--mut);text-transform:none;letter-spacing:0;font-size:10px}
+.note{font-size:10px;color:var(--mut);line-height:1.55}
+
+/* chart */
+.chartwrap{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px}
+.chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.chead span{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--mut)}
+.chead .tg{font-size:9px;color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:2px 7px;cursor:pointer}
+.chead .tg.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.si{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(46px,auto));border:1.5px solid #d4d7e6;border-radius:6px;overflow:hidden;background:#d4d7e6;width:100%}
+.hc{background:#fff;border:.5px solid #eef0f6;position:relative;padding:2px 3px;overflow:visible;min-height:46px}
+.hc .hh{position:absolute;top:1px;right:3px;font-size:8px;color:#c3c7d6;font-weight:700}
+.hc.asc{box-shadow:inset 0 0 0 1.5px #334155}.hc.act{background:#faf6ff;box-shadow:inset 0 0 0 2px var(--acc)}
+.hc .tag{position:absolute;top:1px;left:3px;font-size:7.5px;font-weight:800;color:#fff;padding:0 3px;border-radius:5px}
+.hc .tag.asc{background:#334155}.hc .tag.gpl{background:var(--acc)}
+.hc .pl{display:flex;flex-wrap:wrap;gap:0 3px;margin-top:11px;line-height:1.25;padding-bottom:1px}
+.pl .g{font-size:9px;font-weight:700;white-space:nowrap}
+.g.pSu{color:var(--su)}.g.pMo{color:var(--mo)}.g.pMa{color:var(--ma)}.g.pMe{color:var(--me)}.g.pJu{color:var(--ju)}.g.pVe{color:var(--ve)}.g.pSa{color:var(--sa)}.g.pRa{color:#6d5bd0}.g.pKe{color:#a04868}.g.pLa{color:#334155}
+.hc.h-ctr{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#faf9ff}
+.h-ctr .ct{font-size:13px;font-weight:700;color:var(--acc)}.h-ctr .cs{font-size:8px;color:var(--mut);text-transform:uppercase;text-align:center;padding:0 3px}
+
+/* tabs */
+.tabrow{display:flex;gap:4px}
+.tabbtn{font-family:inherit;font-size:11.5px;font-weight:700;border:1px solid var(--line);border-bottom:none;border-radius:7px 7px 0 0;padding:6px 16px;background:#eef0f6;color:var(--mut);cursor:pointer}
+.tabbtn.on{background:#fff;color:var(--acc);box-shadow:0 -1px 0 var(--acc) inset}
+.col-r{display:flex;flex-direction:column;gap:8px;min-width:0}
+
+/* degree strip */
+.degwrap{overflow-x:auto}
+.degflow{display:flex;flex-wrap:wrap;gap:3px}
+.dp{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:6px;background:#fff;border:1px solid var(--line);font-size:10px;white-space:nowrap}
+.dp b{font-weight:700}.dp .dg{font-family:'IBM Plex Mono',monospace;color:var(--mut);font-size:9.5px}
+.dp .sg{font-weight:600}.dp .kk{font-size:8px;font-weight:800;color:#7c3aed;background:#f3e8ff;border-radius:3px;padding:0 3px}
+.fl{font-size:8px;font-weight:800;padding:0 3px;border-radius:3px}
+.fl-C{background:#fee2e2;color:#b91c1c}.fl-GY{background:#ffedd5;color:#c2410c}.fl-MB{background:#151a26;color:#fff}
+.b.pSu{color:var(--su)}.b.pMo{color:var(--mo)}.b.pMa{color:var(--ma)}.b.pMe{color:var(--me)}.b.pJu{color:var(--ju)}.b.pVe{color:var(--ve)}.b.pSa{color:var(--sa)}.b.pRa{color:#6d5bd0}.b.pKe{color:#a04868}.b.pLa{color:#334155}
+
+/* matrix */
+.mxwrap{overflow-x:auto}
+.mx{width:100%;border-collapse:separate;border-spacing:0;font-size:10px;table-layout:fixed;min-width:600px}
+.mx th,.mx td{border:1px solid var(--line2);padding:3px 4px;vertical-align:top}
+.mx thead th{background:#faf9ff;text-align:center;font-size:9px;cursor:pointer}
+.mx thead th:hover{background:var(--accs)}
+.mx thead th.act{background:var(--accs);box-shadow:inset 0 0 0 2px var(--acc)}
+.mx .rh{width:24px;text-align:center;font-weight:700;color:var(--mut);background:#fafbfe;font-family:'IBM Plex Mono',monospace}
+.mxsg{font-size:12px;font-weight:700;color:var(--acc)}.mxh{font-size:9px;color:var(--mut);font-weight:700}
+.mxsrc{font-size:8px;color:var(--mut);margin-top:1px;font-family:'IBM Plex Mono',monospace}
+.mx td .lp{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:9.5px;color:var(--ink);display:block;line-height:1.35;overflow-wrap:anywhere;word-break:break-word}
+.mx td .lp .vry{color:#b45309}.mx td .lp .cmb{color:#b91c1c}.mx td .lp .em{color:#c3c7d6}.mx td .lp .conj{color:var(--acc)}.mx td .lp .asp{color:#0e7a8f}
+.mx td .occs{margin-top:2px;display:flex;flex-wrap:wrap;gap:1px 3px}
+.oc{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:700}
+.oc.pSu{color:var(--su)}.oc.pMo{color:var(--mo)}.oc.pMa{color:var(--ma)}.oc.pMe{color:var(--me)}.oc.pJu{color:var(--ju)}.oc.pVe{color:var(--ve)}.oc.pSa{color:var(--sa)}.oc.pRa{color:#6d5bd0}.oc.pKe{color:#a04868}
+.oc sup{font-size:7px;font-weight:800}
+.oc.cmb{background:#151a26;color:#fff;border-radius:3px;padding:0 2px}
+.mx td.hl{background:#faf6ff}
+.legend{display:flex;flex-wrap:wrap;gap:4px 11px;font-size:9px;color:var(--mut);margin-top:8px}
+.legend b{color:var(--ink)}
+
+/* progression */
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 288px;gap:8px;align-items:start}
+@media(max-width:980px){.workspace{grid-template-columns:1fr}.board{grid-template-columns:1fr}.col-l{position:static}}
+.arow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.alab{font-size:9.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+.ain{font-family:inherit;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:4px 7px;background:#fff;outline:none}
+.ain:focus{border-color:var(--acc)}.ain.w88{width:100px}
+.btn{font-family:inherit;font-size:10.5px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:4px 9px;background:#fff;cursor:pointer}.btn:hover{background:#f2f2f9}
+.pill{font-size:10.5px;font-weight:700;border:1px solid var(--line);border-radius:12px;padding:3px 9px;background:#fff;cursor:pointer}.pill:hover{border-color:var(--acc)}.pill.on{background:var(--acc);border-color:var(--acc);color:#fff}.pill small{opacity:.7;font-weight:600;margin-left:3px}
+.cyc{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin:3px 0}
+.cyc .cn{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:8px;padding:3px 8px;min-width:40px;cursor:pointer}
+.cyc .cn.start{border-color:var(--acc);background:var(--accs)}.cyc .cn.cur{box-shadow:0 0 0 2px var(--acc)}
+.cyc .cn b{font-size:11px}.cyc .cn i{font-style:normal;font-size:8px;color:var(--mut)}.cyc .sep{color:var(--line);font-weight:700}
+.nowline{background:#faf6ff;border:1px solid var(--accs);border-radius:8px;padding:7px 10px;font-size:11.5px;margin:4px 0}.nowline b{color:var(--acc)}
+.yrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:3px;margin-top:6px}
+.yrcell{font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:3px 7px;border-radius:5px;border:1px solid var(--line);background:#fff;display:flex;justify-content:space-between;gap:4px;cursor:pointer;color:#565d6b}
+.yrcell .ys{font-weight:700;color:#2b3242}.yrcell:hover{border-color:var(--acc);background:#faf9ff}
+.yrcell.own{background:var(--accs);border-color:#cbc0f2;color:var(--acc2)}.yrcell.own .ys{color:var(--acc2)}
+.yrcell.cur{outline:2px solid #111;outline-offset:1px}
+
+/* mini bhava */
+.bmini{width:100%;border-collapse:collapse;font-size:10.5px}
+.bmini th{font-size:8px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);font-weight:700;text-align:left;padding:3px 6px;border-bottom:1px solid var(--line)}
+.bmini td{padding:3px 6px;border-bottom:1px solid var(--line2);vertical-align:top}
+.bmini tr:last-child td{border-bottom:none}
+.bmini .bh{font-family:'IBM Plex Mono',monospace;font-weight:700;white-space:nowrap}
+.bmini .lp{font-family:'IBM Plex Mono',monospace;font-weight:600}
+.bmini .lp .vry{color:#b45309}.bmini .lp .cmb{color:#b91c1c}.bmini .lp .conj{color:var(--acc)}.bmini .lp .asp{color:#0e7a8f}
+.dhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.dhead .dg2{font-size:13px;font-weight:700;color:var(--acc)}.dhead .dm{font-size:10px;color:var(--mut)}.dhead .dm b{color:var(--ink)}
+
+/* lagna focus */
+.fmut{color:var(--mut);font-weight:600;font-size:11px}
+.fcard{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:8px}
+.frow{font-size:13px;margin-bottom:5px}
+.flab{display:inline-block;font-size:9px;font-weight:800;color:#fff;background:var(--acc);border-radius:5px;padding:1px 6px;margin-right:7px;vertical-align:2px;text-transform:uppercase;letter-spacing:.3px}
+.fsub{font-size:12px;margin:4px 0;line-height:1.75}
+.fsub>b{color:var(--mut);font-weight:700;font-size:9.5px;text-transform:uppercase;letter-spacing:.3px;margin-right:5px}
+.ptag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin:1px 2px}
+.ptag i{font-style:normal;color:var(--mut);font-weight:600}
+.ptag.cmb{background:#151a26;border-color:#151a26}.ptag.cmb .b{color:#fff!important}
+.ptag sup{font-size:7px;font-weight:800}
+.tag2{font-size:9px;font-weight:700;border-radius:5px;padding:0 5px}
+.dig2{font-size:10.5px;font-weight:700;color:#0e7a4f}
+.fcard .lp{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12.5px;color:var(--ink);margin-left:2px}
+.fcard .lp .conj{color:var(--acc)}.fcard .lp .asp{color:#0e7a8f}.fcard .lp .vry{color:#b45309}.fcard .lp .cmb{color:#b91c1c}
+.pat{font-size:12px;margin:4px 0;padding-left:15px;position:relative;line-height:1.5}
+.pat:before{content:'\25b8';position:absolute;left:0;color:var(--acc)}
+.pat.good{color:#14803a}.pat.bad{color:#b91c1c}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(328px,1fr));gap:8px}
+.lblock{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff}
+.lblock.on{box-shadow:inset 0 0 0 2px var(--acc)}
+.lbhead{font-size:13px;font-weight:700;color:var(--acc);border-bottom:1px solid var(--line2);padding-bottom:4px;margin-bottom:5px}
+.lbhead span{font-size:10px;color:var(--mut);font-weight:600;margin-left:5px}
+.lbrow{font-size:11.5px;margin:3px 0;line-height:1.7}
+.lbrow>b:first-child{display:inline-block;min-width:52px;font-size:9px;text-transform:uppercase;letter-spacing:.3px;color:var(--mut);font-weight:700;margin-right:4px}
+.lbrow .lp{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:11px;overflow-wrap:anywhere}
+.lbrow .lp .conj{color:var(--acc)}.lbrow .lp .asp{color:#0e7a8f}.lbrow .lp .vry{color:#b45309}.lbrow .lp .cmb{color:#b91c1c}
+.lbpat{margin-top:5px;border-top:1px dashed var(--line2);padding-top:4px}
+.lbpat .pat{font-size:10.5px;margin:2px 0;padding-left:13px}
+.fsum.cheat td{vertical-align:middle}
+.fsum.cheat td.lp{font-size:10px}
+.ntag{display:inline-block;font-size:9px;font-weight:700;border-radius:4px;padding:1px 5px;margin:1px 2px;background:var(--n-bg);color:#475569;white-space:nowrap}
+.ntag.g{background:var(--vg-bg);color:#14532d}.ntag.b{background:var(--vb-bg);color:#991b1b}
+.focuspills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.fsum{width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:10px}
+.fsum th{font-size:8.5px;text-transform:uppercase;letter-spacing:.3px;color:var(--mut);font-weight:700;text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.fsum td{padding:4px 6px;border-bottom:1px solid var(--line2);vertical-align:top}
+.fsum tr:last-child td{border-bottom:none}
+.fsum tr.clk{cursor:pointer}.fsum tr.clk:hover{background:#faf9ff}.fsum tr.on{background:var(--accs)}
+.fsum .lp{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:10px;overflow-wrap:anywhere}
+.fsum .lp .conj{color:var(--acc)}.fsum .lp .asp{color:#0e7a8f}.fsum .lp .vry{color:#b45309}.fsum .lp .cmb{color:#b91c1c}
+/* modal */
+.modal{display:none;position:fixed;inset:0;background:rgba(20,24,38,.42);z-index:1000;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.mbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.mhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.mhd b{font-size:13px}
+.mbox label.fl2{font-size:10px;font-weight:600;color:var(--mut);display:block;margin:9px 0 3px}
+.mbox textarea{width:100%;font-family:'IBM Plex Mono',monospace;font-size:11px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;outline:none;resize:vertical}
+.mbox textarea:focus{border-color:var(--acc)}.mbox .row{margin-top:11px;display:flex;gap:6px}
+#tip{position:fixed;z-index:2000;display:none;max-width:272px;background:#1b2233;color:#eaeaf6;border-radius:9px;padding:9px 11px;box-shadow:0 10px 30px rgba(20,24,38,.4);font-size:11px;line-height:1.5;pointer-events:none}
+#tip .tip-t{font-weight:700;font-size:12px;margin-bottom:5px;color:#fff;border-bottom:1px solid rgba(255,255,255,.16);padding-bottom:4px}
+#tip .tip-l{display:flex;gap:8px;margin-top:2px}
+#tip .tip-l b{color:#b9b3e6;font-weight:600;min-width:72px;flex-shrink:0}
+#tip .tip-l span{flex:1;word-break:break-word}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <span class="ttl">GPL Lagna Explorer <small>GoPada Lagna · 6-lagna matrix</small></span>
+    <span class="badge" id="lagInfo">no chart</span>
+    <span class="spacer"></span>
+    <button class="tbtn" onclick="help()">?</button>
+    <button class="tbtn pri" onclick="openData()">Paste JHora</button>
+  </header>
+  <div id="panchbar"></div>
+
+  <div class="board">
+    <aside class="col-l">
+      <div class="chartwrap">
+        <div class="chead"><span id="chartLbl">Rasi · D-1</span>
+          <span class="tg" id="degTg" onclick="STATE.deg=!STATE.deg;this.classList.toggle('on');buildChart()">°</span></div>
+        <div class="si" id="si"></div>
+      </div>
+      <div class="panel"><div class="ttl2">GoPada lagnas <span class="sub" id="railSub"></span></div>
+        <div class="note" id="railNote">Parse a chart.</div></div>
+    </aside>
+
+    <main class="col-r">
+      <div class="tabrow">
+        <button class="tabbtn on" id="tLAG" onclick="showTab('LAG')">Lagnas &amp; bhavas</button>
+        <button class="tabbtn" id="tPROG" onclick="showTab('PROG')">Progression</button>
+        <button class="tabbtn" id="tFOCUS" onclick="showTab('FOCUS')">Lagna focus</button>
+      </div>
+      <div id="viewLAG">
+        <div class="panel" style="margin-bottom:8px"><div class="ttl2">Planetary positions <span class="sub">0°→30° degree order · C combust · GY graha yuddha · MB mrityu bhaga</span></div>
+          <div class="degwrap"><div class="degflow" id="degflow"></div></div></div>
+        <div class="panel"><div class="ttl2">Bhava matrix <span class="sub">6 GoPada lagnas × 12 bhavas · hover a cell for the full picture</span></div>
+          <div class="mxwrap" id="mx"></div>
+          <div class="legend" id="mxlegend"></div></div>
+      </div>
+      <div id="viewPROG" style="display:none">
+        <div class="panel" style="margin-bottom:8px"><div class="ttl2">GoPada progression <span class="sub" id="progSub"></span></div><div id="progCtl"></div></div>
+        <div class="workspace">
+          <div class="panel" id="progGrid"></div>
+          <div class="panel" id="progDetail"></div>
+        </div>
+      </div>
+      <div id="viewFOCUS" style="display:none">
+        <div class="panel"><div class="ttl2"><span>Lagna focus <span class="sub">6-lagna cheatsheet</span></span><button class="btn" onclick="exportFocusImage()">\u2b07 Image</button></div>
+          <div class="focuspills" id="focusPills"></div>
+          <div id="focusBody"></div></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="tip"></div>
+<div class="modal" id="dataModal"><div class="mbox">
+  <div class="mhd"><b>Chart data</b><button class="tbtn" onclick="closeData()">close</button></div>
+  <label class="fl2">JHora paste — Body Longitudes (Lagna + 9 grahas). Panchanga + Date lines optional and auto-read.</label>
+  <textarea id="jh" rows="12" placeholder="Paste the JHora window here…"></textarea>
+  <div class="row"><button class="tbtn pri" onclick="parseAll()">Parse chart</button><button class="tbtn" onclick="loadSample()">Load sample</button></div>
+</div></div>
+
+<div class="modal" id="help"><div class="mbox">
+  <div class="mhd"><b>How it works</b><button class="tbtn" onclick="help()">close</button></div>
+  <div class="note" style="font-size:11px;line-height:1.7">
+    <b>Lagnas &amp; bhavas.</b> The GoPada projection folds the zodiac onto 6 lagnas (the birth lagna + its 3,5,7,9,11). The matrix shows all 6 side by side: rows are the 12 bhavas, columns the 6 lagnas. Each cell shows the house-lord's bhava as <b>nH</b> and the occupants in degree order; hover for the full sign, lord, conjunctions, nakshatra and flags. Column headers merge the old chart/transit info: which natal graha reaches that lagna and which transit sign yields it.<br><br>
+    <b>Flags.</b> <span class="fl fl-C">C</span> combust, <span class="fl fl-GY">GY</span> graha yuddha (war, ≤1°), <span class="fl fl-MB">MB</span> mrityu bhaga (fatal degree). ★ vipareet, ☄ combust lord, ↑↓∘ exalt/debil/own, ℞ retrograde.<br><br>
+    <b>Progression.</b> One lagna per year. <i>Fixed</i> starts at the birth lagna, one year each. <i>Jupiter-anchored</i> starts where Jupiter sits and advances on each Jupiter sign-change (its real ~1 sign/yr motion). Click any age to read that lagna's bhavas; clicking a lagna highlights all the years it owns.
+  </div>
+</div></div>
+
+<script>
+/* ===== constants ===== */
+const SF=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const SA=['Ar','Ta','Ge','Cn','Le','Vi','Li','Sc','Sg','Cp','Aq','Pi'];
+const AM={Lagna:'La',Ascendant:'La',Sun:'Su',Moon:'Mo',Mars:'Ma',Mercury:'Me',Jupiter:'Ju',Venus:'Ve',Saturn:'Sa',Rahu:'Ra',Ketu:'Ke'};
+const ORDER=['Su','Mo','Ma','Me','Ju','Ve','Sa','Ra','Ke'];
+const PCLASS={La:'pLa',Su:'pSu',Mo:'pMo',Ma:'pMa',Me:'pMe',Ju:'pJu',Ve:'pVe',Sa:'pSa',Ra:'pRa',Ke:'pKe'};
+const LORD=['Ma','Ve','Me','Mo','Su','Me','Ve','Ma','Ju','Sa','Sa','Ju'];
+const OWN={Su:[4],Mo:[3],Ma:[0,7],Me:[2,5],Ju:[8,11],Ve:[1,6],Sa:[9,10],Ra:[],Ke:[]};
+const EXLT={Su:0,Mo:1,Ma:9,Me:5,Ju:3,Ve:11,Sa:6},DEBL={Su:6,Mo:7,Ma:3,Me:11,Ju:9,Ve:5,Sa:0};
+const DUSTHANA=[6,8,12];
+const NAK=['Aswi','Bhar','Krit','Rohi','Mrig','Ardr','Puna','Push','Asre','Magh','PPha','UPha','Hast','Chit','Swat','Visa','Anu','Jye','Mula','PSha','USha','Srav','Dhan','Sata','PBha','UBha','Reva'];
+const MRITYU={La:[1,9,22,22,25,2,4,23,18,20,21,10],Su:[20,9,12,6,8,24,16,17,22,2,3,23],Mo:[26,12,13,25,24,11,26,14,13,25,5,12],Ma:[19,28,25,23,29,28,14,21,2,15,11,6],Me:[15,14,13,12,8,18,20,10,21,22,7,5],Ju:[19,29,12,27,6,4,13,10,17,11,15,28],Ve:[28,15,11,17,10,13,4,6,27,12,29,19],Sa:[10,4,7,9,12,16,3,18,28,14,13,15],Ra:[14,13,12,11,24,23,22,21,10,20,18,8],Ke:[8,18,20,10,21,22,23,24,11,12,13,14]};
+const COMBUST_ORB={Ma:17,Me:14,Ju:11,Ve:10,Sa:15};
+const bhavaGradeNum=h=>[1,5,9,2,11].includes(h)?2:[4,7,10].includes(h)?1:h===3?-1:[6,8,12].includes(h)?-2:0;
+
+/* ===== state ===== */
+const STATE={main:null,sel:0,tab:'LAG',deg:false,panch:{},mxCol:null};
+const PROG={birth:null,asOf:new Date(),startIdx:0,total:108,mode:'JUP'};
+const JU_PER=4332.59/365.2425/12;
+// Accurate sidereal (Lahiri) Jupiter forward sign-ingress dates 1900-2080 (Swiss Ephemeris).
+const JUP_TBL_RAW="1900-12-17,Sg|1902-01-06,Cp|1903-01-20,Aq|1903-06-22,Pi|1904-06-08,Ar|1905-06-14,Ta|1906-06-27,Ge|1907-07-16,Cn|1908-08-09,Le|1909-09-08,Vi|1910-10-09,Li|1911-11-07,Sc|1912-12-02,Sg|1913-12-21,Cp|1915-01-02,Aq|1915-05-17,Pi|1916-05-19,Ar|1917-05-28,Ta|1918-06-11,Ge|1919-07-01,Cn|1920-07-25,Le|1921-08-23,Vi|1922-09-23,Li|1923-10-23,Sc|1924-11-16,Sg|1925-12-04,Cp|1926-04-23,Aq|1927-04-27,Pi|1928-05-03,Ar|1929-05-13,Ta|1930-05-27,Ge|1931-06-14,Cn|1932-07-08,Le|1933-08-06,Vi|1934-09-07,Li|1935-10-06,Sc|1936-03-11,Sg|1937-03-22,Cp|1938-03-31,Aq|1939-04-09,Pi|1940-04-17,Ar|1941-04-27,Ta|1942-05-10,Ge|1942-10-06,Cn|1943-10-23,Le|1944-11-18,Vi|1945-12-19,Li|1947-01-18,Sc|1948-02-11,Sg|1949-02-28,Cp|1950-03-13,Aq|1951-03-23,Pi|1952-04-01,Ar|1953-04-10,Ta|1953-08-30,Ge|1954-09-10,Cn|1955-10-01,Le|1956-10-29,Vi|1957-11-29,Li|1958-12-28,Sc|1960-01-23,Sg|1961-02-10,Cp|1962-02-25,Aq|1963-03-08,Pi|1964-03-15,Ar|1964-08-04,Ta|1965-08-06,Ge|1966-08-22,Cn|1967-09-14,Le|1968-10-12,Vi|1969-11-12,Li|1970-12-11,Sc|1972-01-06,Sg|1973-01-25,Cp|1974-02-09,Aq|1975-02-20,Pi|1975-07-19,Ar|1976-07-09,Ta|1977-07-18,Ge|1978-08-05,Cn|1979-08-30,Le|1980-09-27,Vi|1981-10-27,Li|1982-11-26,Sc|1983-12-22,Sg|1985-01-10,Cp|1986-01-25,Aq|1987-02-03,Pi|1987-06-17,Ar|1988-06-20,Ta|1989-07-02,Ge|1990-07-21,Cn|1991-08-14,Le|1992-09-12,Vi|1993-10-13,Li|1994-11-11,Sc|1995-12-07,Sg|1996-12-26,Cp|1998-01-08,Aq|1998-05-26,Pi|1999-05-26,Ar|2000-06-03,Ta|2001-06-16,Ge|2002-07-05,Cn|2003-07-30,Le|2004-08-28,Vi|2005-09-28,Li|2006-10-28,Sc|2007-11-22,Sg|2008-12-10,Cp|2009-05-02,Aq|2010-05-02,Pi|2011-05-08,Ar|2012-05-17,Ta|2013-05-31,Ge|2014-06-19,Cn|2015-07-14,Le|2016-08-12,Vi|2017-09-12,Li|2018-10-12,Sc|2019-11-05,Sg|2020-03-30,Cp|2021-04-06,Aq|2022-04-13,Pi|2023-04-22,Ar|2024-05-01,Ta|2025-05-15,Ge|2025-10-19,Cn|2026-10-31,Le|2027-11-27,Vi|2028-12-26,Li|2030-01-25,Sc|2031-02-17,Sg|2032-03-05,Cp|2033-03-18,Aq|2034-03-28,Pi|2035-04-06,Ar|2036-04-15,Ta|2036-09-10,Ge|2037-09-16,Cn|2038-10-07,Le|2039-11-04,Vi|2040-12-04,Li|2042-01-02,Sc|2043-01-28,Sg|2044-02-16,Cp|2045-03-02,Aq|2046-03-13,Pi|2047-03-22,Ar|2047-08-19,Ta|2048-08-13,Ge|2049-08-27,Cn|2050-09-19,Le|2051-10-18,Vi|2052-11-16,Li|2053-12-16,Sc|2055-01-11,Sg|2056-01-31,Cp|2057-02-14,Aq|2058-02-25,Pi|2059-03-04,Ar|2059-07-17,Ta|2060-07-24,Ge|2061-08-10,Cn|2062-09-03,Le|2063-10-02,Vi|2064-11-01,Li|2065-12-01,Sc|2066-12-27,Sg|2068-01-16,Cp|2069-01-30,Aq|2070-02-08,Pi|2070-06-23,Ar|2071-06-26,Ta|2072-07-06,Ge|2073-07-25,Cn|2074-08-19,Le|2075-09-17,Vi|2076-10-17,Li|2077-11-16,Sc|2078-12-12,Sg|2080-01-01,Cp";
+const JUP_ING=JUP_TBL_RAW.split('|').map(x=>{const[d,s]=x.split(',');return{t:new Date(d+'T00:00:00').getTime(),s:SA.indexOf(s)};});
+const JUP_MIN=JUP_ING[0].t,JUP_MAX=JUP_ING[JUP_ING.length-1].t;
+let FLAGS={},KAR={};
+
+/* ===== parser ===== */
+function trimP(s){return s.replace(/\s*\(\d+(?:\.\d+)?%\s*left\)/i,'').trim();}
+function parseJHora(txt){
+  const d={pl:[],lag:null,sun:null,panch:{}};
+  txt.split('\n').forEach(line=>{
+    const t=line.trim();let m;
+    if(m=t.match(/^Date:\s*(.+)/i)){d.date=m[1].trim();return;}
+    if(m=t.match(/^Time:\s*(.+)/i)){d.panch.time=m[1].trim();return;}
+    if(m=t.match(/^Lunar Yr-?Mo:\s*(.+)/i)){d.panch.lunar=m[1].trim();return;}
+    if(m=t.match(/^Tithi:\s*(.+)/i)){d.panch.tithi=trimP(m[1]);return;}
+    if(m=t.match(/^Vedic Weekday:\s*(.+)/i)){d.panch.weekday=m[1].trim();return;}
+    if(m=t.match(/^Nakshatra:\s*(.+)/i)){d.panch.nak=trimP(m[1]);return;}
+    if(m=t.match(/^Yoga:\s*(.+)/i)){d.panch.yoga=trimP(m[1]);return;}
+    if(m=t.match(/^Karana:\s*(.+)/i)){d.panch.karana=trimP(m[1]);return;}
+    if(m=t.match(/^Sunrise:\s*(.+)/i)){d.panch.sr=m[1].trim();return;}
+    if(m=t.match(/^Sunset:\s*(.+)/i)){d.panch.ss=m[1].trim();return;}
+    if(/^(Body|Maandi|Gulika|Bhava|Ghati|Vighati|Dhooma|Vyati|Pariv|Indra|Upak|Kaala|Mritu|Artha|Yama|Mahak|Janma|Ayana|Aynam|Sidere|Altit|Time Z|Natal|Place|Hora)/i.test(t))return;
+    m=t.match(/^([\w\s()\-\/]+?)\s{1,}(\d+)\s+([A-Z][a-z])\s+(\d+)['\u2019]\s*([\d.]+)["\u201d]\s*([A-Za-z]+)?\s*(\d)?/);
+    if(!m)return;
+    const rawN=m[1].replace(/\(R\)/gi,'').replace(/-\s*[\w\/]+/g,'').trim();
+    const n={Lagna:'Lagna',Ascendant:'Lagna',Sun:'Sun',Moon:'Moon',Mars:'Mars',Mercury:'Mercury',Jupiter:'Jupiter',Venus:'Venus',Saturn:'Saturn',Rahu:'Rahu',Ketu:'Ketu'}[rawN];
+    if(!n||!AM[n])return;
+    const sk=m[3][0].toUpperCase()+m[3][1].toLowerCase(),sgn=SA.indexOf(sk);if(sgn<0)return;
+    const deg=+m[2],min=+m[4],sec=+m[5],ret=/\(R\)/i.test(t),abs=sgn*30+deg+min/60+sec/3600;
+    const o={name:n,abbr:AM[n],sign:sgn,deg,min,sec,abs,ret};
+    if(n==='Lagna'){if(!d.lag)d.lag=o;}else if(!d.pl.find(x=>x.name===n))d.pl.push(o);
+    if(n==='Sun')d.sun=o;
+  });
+  return d;
+}
+function parseDate(s){if(!s)return null;const m=s.match(/([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})/);
+  if(m){const mo=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m[1].slice(0,3).toLowerCase());if(mo>=0)return new Date(+m[3],mo,+m[2]);}
+  const d=new Date(s);return isNaN(d)?null:d;}
+function addYears(d,y){return new Date(d.getTime()+y*365.2425*86400000);}
+function toISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+
+/* ===== GPL helpers ===== */
+function arudha(f,t){const c=((t-f+12)%12)+1;return(t+c-1)%12;}
+const cnt=(a,b)=>((b-a+12)%12)+1;
+const houseOfSign=(f,s)=>((s-f+12)%12)+1;
+const signOfHouse=(f,h)=>(f+h-1)%12;
+function planet(ab){return STATE.main?STATE.main.pl.find(p=>p.abbr===ab):null;}
+function planetsInSign(sg){return STATE.main?STATE.main.pl.filter(p=>p.sign===sg):[];}
+function lordshipsFrom(ab,f){return(OWN[ab]||[]).map(sg=>houseOfSign(f,sg)).sort((a,b)=>a-b);}
+function seqGPL(){const asc=STATE.main.lag.sign,seen={},L=[];for(let k=0;k<12;k++){const g=arudha(asc,(asc+k)%12);if(seen[g]===undefined){seen[g]=1;L.push(g);}}return L.sort((a,b)=>cnt(asc,a)-cnt(asc,b));}
+function nakPada(abs){const ns=360/27,ni=Math.floor(abs/ns)%27,pd=Math.floor((abs%ns)/(ns/4))+1;return{nak:NAK[ni],pada:pd};}
+function fmtDM(abs,sign){const d=abs-sign*30,dd=Math.floor(d);return dd+'°'+String(Math.floor((d-dd)*60)).padStart(2,'0')+'′';}
+
+/* ===== flags & karakas ===== */
+const angSep=(a,b)=>{let x=Math.abs(a-b);return x>180?360-x:x;};
+function computeFlags(){
+  const f={},add=(k,t)=>{(f[k]=f[k]||new Set()).add(t);};
+  const sun=planet('Su');
+  if(sun)['Ma','Me','Ju','Ve','Sa'].forEach(ab=>{const p=planet(ab);if(!p)return;let orb=COMBUST_ORB[ab];if(p.ret&&ab==='Me')orb=12;if(p.ret&&ab==='Ve')orb=8;if(angSep(p.abs,sun.abs)<=orb)add(ab,'C');});
+  const yg=['Su','Mo','Ma','Me','Ju','Ve','Sa'];
+  for(let i=0;i<yg.length;i++)for(let j=i+1;j<yg.length;j++){const a=planet(yg[i]),b=planet(yg[j]);if(!a||!b)continue;if(angSep(a.abs,b.abs)<=1){add(yg[i],'GY');add(yg[j],'GY');}}
+  const all=[{ab:'La',p:STATE.main.lag},...STATE.main.pl.map(p=>({ab:p.abbr,p}))];
+  all.forEach(({ab,p})=>{const fd=MRITYU[ab];if(!fd)return;if(Math.abs((p.abs-p.sign*30)-fd[p.sign])<=1)add(ab,'MB');});
+  return f;
+}
+function computeKarakas(){const KN=['AK','AmK','BK','MK','PK','GK','DK'];
+  const list=['Su','Mo','Ma','Me','Ju','Ve','Sa'].map(ab=>planet(ab)).filter(Boolean).map(p=>({ab:p.abbr,d:p.abs-p.sign*30})).sort((a,b)=>b.d-a.d);
+  const r={};list.forEach((o,i)=>{if(i<7)r[o.ab]=KN[i];});return r;}
+const tags=ab=>FLAGS[ab]?[...FLAGS[ab]]:[];
+const FULLNAME={La:'Ascendant',Su:'Sun',Mo:'Moon',Ma:'Mars',Me:'Mercury',Ju:'Jupiter',Ve:'Venus',Sa:'Saturn',Ra:'Rahu',Ke:'Ketu'};
+const FLAGNAME={C:'Combust',GY:'Graha Yuddha',MB:'Mrityu Bhaga'};
+const KARFULL={AK:'Atmakaraka',AmK:'Amatyakaraka',BK:'Bhratrikaraka',MK:'Matrikaraka',PK:'Putrakaraka',GK:'Gnatikaraka',DK:'Darakaraka'};
+function flagsFull(ab){return tags(ab).map(t=>FLAGNAME[t]).join(', ');}
+function tipData(title,lines){const p=[title];(lines||[]).forEach(l=>{if(l==null)return;if(Array.isArray(l))p.push((l[0]||'')+'¦'+l[1]);else p.push('¦'+l);});return p.join('§');}
+function showTip(elem){const raw=elem.getAttribute('data-tip');if(!raw)return;const parts=raw.split('§'),tp=document.getElementById('tip');
+  let html='<div class="tip-t">'+parts[0]+'</div>';
+  parts.slice(1).forEach(pp=>{const i=pp.indexOf('¦');const lab=i>=0?pp.slice(0,i):'',val=i>=0?pp.slice(i+1):pp;html+='<div class="tip-l">'+(lab?'<b>'+lab+'</b>':'')+'<span>'+val+'</span></div>';});
+  tp.innerHTML=html;const r=elem.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;tp.style.display='block';const tw=tp.offsetWidth,th=tp.offsetHeight;
+  let left=r.right+10,top=r.top;if(left+tw>vw-8)left=r.left-tw-10;if(left<8)left=Math.max(8,Math.min(r.left,vw-tw-8));if(top+th>vh-8)top=vh-th-8;if(top<8)top=8;
+  tp.style.left=left+'px';tp.style.top=top+'px';}
+function hideTip(){const t=document.getElementById('tip');if(t)t.style.display='none';}
+let curTip=null;
+document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t&&t!==curTip){curTip=t;showTip(t);}});
+document.addEventListener('mouseout',e=>{if(!curTip)return;const to=e.relatedTarget;if(to&&curTip.contains&&curTip.contains(to))return;hideTip();curTip=null;});
+document.addEventListener('mousedown',hideTip);
+function occText(sign){return planetsInSign(sign).sort((a,b)=>a.abs-b.abs).map(p=>{const ff=flagsFull(p.abbr);return `${FULLNAME[p.abbr]} ${fmtDM(p.abs,p.sign)}${p.ret?' ℞':''}${ff?' ['+ff+']':''}`;}).join(', ');}
+
+/* ===== chart ===== */
+const GRIDPOS=[[1,2],[1,3],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1],[3,1],[2,1],[1,1]];
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function buildChart(){
+  const g=document.getElementById('si');g.innerHTML='';
+  if(!STATE.main){g.innerHTML='<div class="hc h-ctr" style="grid-row:1/5;grid-column:1/5"><div class="cs">paste a chart</div></div>';return;}
+  const act=STATE.sel,asc=STATE.main.lag.sign;
+  for(let s=0;s<12;s++){const c=el('div','hc');c.style.gridRow=GRIDPOS[s][0];c.style.gridColumn=GRIDPOS[s][1];
+    if(s===asc)c.classList.add('asc');if(s===act)c.classList.add('act');
+    if(s===asc){const at=el('span','tag asc','ASC');const lp=STATE.main.lag,np=nakPada(lp.abs),ff=flagsFull('La');const ln=[['Position',`${fmtDM(lp.abs,lp.sign)} ${SF[lp.sign]}`],['Nakshatra',`${np.nak} (pada ${np.pada})`]];if(ff)ln.push(['Flags',ff]);at.setAttribute('data-tip',tipData('Ascendant',ln));c.appendChild(at);}
+    else if(s===act)c.appendChild(el('span','tag gpl','GPL'));
+    c.appendChild(el('span','hh',houseOfSign(act,s)));
+    const pl=el('div','pl');
+    planetsInSign(s).sort((a,b)=>b.abs-a.abs).forEach(p=>{
+      const lab=STATE.deg?`${p.abbr} ${fmtDM(p.abs,p.sign)}`:p.abbr+(p.ret?'\u211e':'');
+      const sp=el('span','g '+(PCLASS[p.abbr]||''),lab);
+      const np=nakPada(p.abs),k=KAR[p.abbr]||'',ff=flagsFull(p.abbr);const ln=[['Position',`${fmtDM(p.abs,p.sign)} ${SF[p.sign]}`]];if(p.ret)ln.push([null,'Retrograde ℞']);ln.push(['Nakshatra',`${np.nak} (pada ${np.pada})`]);if(k)ln.push(['Karaka',`${KARFULL[k]} (${k})`]);if(ff)ln.push(['Flags',ff]);
+      sp.setAttribute('data-tip',tipData(FULLNAME[p.abbr],ln));
+      pl.appendChild(sp);});
+    c.appendChild(pl);g.appendChild(c);}
+  const ctr=el('div','hc h-ctr');ctr.innerHTML=`<div class="ct">${SA[act]}</div><div class="cs">${act===asc?'birth lagna':'GPL '+houseOfSign(asc,act)+'H'}</div>`;
+  ctr.style.gridRow='2/4';ctr.style.gridColumn='2/4';g.appendChild(ctr);
+  document.getElementById('chartLbl').textContent=act===asc?'Rasi · D-1':`Cast · ${SF[act]}`;
+}
+
+/* ===== rail ===== */
+function renderRail(){
+  const box=document.getElementById('railNote');
+  if(!STATE.main){box.innerHTML='Parse a chart.';document.getElementById('railSub').textContent='';return;}
+  const asc=STATE.main.lag.sign,seq=seqGPL();document.getElementById('railSub').textContent=seq.length+' lagnas';
+  box.innerHTML='<div class="cyc" style="margin:0">'+seq.map(g=>`<div class="cn ${g===STATE.sel?'start':''}" onclick="setSel(${g})"><b>${SA[g]}</b><i>${g===asc?'La':houseOfSign(asc,g)+'H'}</i></div>`).join('')+'</div>';
+}
+
+/* ===== degree strip ===== */
+function degStrip(){
+  const all=[{ab:'La',p:STATE.main.lag},...STATE.main.pl.map(p=>({ab:p.abbr,p}))].sort((a,b)=>a.p.abs-b.p.abs);
+  return all.map(({ab,p})=>{
+    const np=nakPada(p.abs),k=KAR[ab]||'',tg=tags(ab);
+    const fl=tg.map(t=>`<span class="fl fl-${t}">${t}</span>`).join('');
+    const ff=flagsFull(ab),ln=[['Position',`${fmtDM(p.abs,p.sign)} ${SF[p.sign]}`]];
+    if(p.ret)ln.push([null,'Retrograde ℞']);
+    ln.push(['Nakshatra',`${np.nak} (pada ${np.pada})`]);
+    if(k)ln.push(['Karaka',`${KARFULL[k]} (${k})`]);
+    if(ff)ln.push(['Flags',ff]);
+    return `<span class="dp" data-tip="${tipData(FULLNAME[ab],ln)}"><b class="b ${PCLASS[ab]}">${ab}</b>${p.ret?'<span class="dg">℞</span>':''}<span class="dg">${fmtDM(p.abs,p.sign)}</span><span class="sg">${SA[p.sign]}</span>${k?`<span class="kk">${k}</span>`:''}${fl}</span>`;
+  }).join('');
+}
+
+/* ===== occupant chips ===== */
+function occChips(sign){
+  return planetsInSign(sign).sort((a,b)=>a.abs-b.abs).map(p=>{
+    const tg=tags(p.abbr),cmb=tg.includes('C');
+    const dig=EXLT[p.abbr]===p.sign?'↑':DEBL[p.abbr]===p.sign?'↓':(OWN[p.abbr]||[]).includes(p.sign)?'∘':'';
+    const fl=tg.map(t=>`<sup class="fl-${t}" style="${t==='C'?'color:#b91c1c':t==='GY'?'color:#c2410c':'color:#111'}">${t==='MB'?'✝':t}</sup>`).join('');
+    const np=nakPada(p.abs),k=KAR[p.abbr]||'';
+    const tip=`${p.name} ${fmtDM(p.abs,p.sign)} ${SF[p.sign]}${p.ret?' ℞':''} · ${np.nak}(${np.pada})${k?' · '+k:''}${tg.length?' · '+tg.join(' '):''}`;
+    return `<span class="oc ${PCLASS[p.abbr]} ${cmb?'cmb':''}" title="${tip}">${p.abbr}${dig}${p.ret?'\u211e':''}${fl}</span>`;
+  }).join('');
+}
+
+/* ===== bhava cell (matrix) ===== */
+function aspectsSign(p,target){ // Parashari graha drishti: does planet p aspect the sign `target`?
+  const d=((target-p.sign+12)%12)+1;
+  if(d===7)return true;
+  if(p.abbr==='Ma'&&(d===4||d===8))return true;
+  if(p.abbr==='Ju'&&(d===5||d===9))return true;
+  if(p.abbr==='Sa'&&(d===3||d===10))return true;
+  if((p.abbr==='Ra'||p.abbr==='Ke')&&(d===5||d===9))return true; // 7th already covered
+  return false;
+}
+function lordCode(ab,g,suf){const ls=lordshipsFrom(ab,g);return ls.length?ls.join('.')+suf:ab+(suf==='LA'?'A':'');}
+function lordText(ab,g){const ls=lordshipsFrom(ab,g);return FULLNAME[ab]+(ls.length?' ('+ls.join('.')+'L)':'');}
+function lpCell(g,h){
+  const hs=signOfHouse(g,h),lord=LORD[hs],lp=planet(lord);
+  if(!lp)return{main:'<span class="em">—</span>',tip:tipData(`Bhava ${h} · ${SF[hs]}`,[['Lord',lord+' (node, no placement)']])};
+  const lb=houseOfSign(g,lp.sign);
+  const conjP=planetsInSign(lp.sign).filter(x=>x.abbr!==lord);
+  const aspP=STATE.main.pl.filter(x=>x.sign!==lp.sign&&aspectsSign(x,lp.sign));
+  const conjCode=conjP.map(x=>lordCode(x.abbr,g,'L'));
+  const aspCode=aspP.map(x=>lordCode(x.abbr,g,'LA'));
+  const vry=DUSTHANA.includes(h)&&DUSTHANA.includes(lb),cmb=tags(lord).includes('C');
+  let main=`${lb}H`;
+  if(conjCode.length)main+=`<span class="conj">/${conjCode.join('/')}</span>`;
+  if(vry)main+='<span class="vry">★</span>';
+  if(cmb)main+='<span class="cmb">☄</span>';
+  if(aspCode.length)main+=`<wbr><span class="asp">/${aspCode.join('/')}</span>`;
+  const occ=occText(hs);
+  const ln=[['Sign',SF[hs]],['Lord',`${FULLNAME[lord]} → ${lb}H (in ${SF[lp.sign]})`]];
+  if(conjP.length)ln.push(['Conjunct',conjP.map(x=>lordText(x.abbr,g)).join(', ')]);
+  if(aspP.length)ln.push(['Aspected by',aspP.map(x=>lordText(x.abbr,g)).join(', ')]);
+  if(vry)ln.push([null,'★ Vipareet Raja yoga']);
+  if(cmb)ln.push([null,'☄ Lord combust']);
+  ln.push(['Occupants',occ||'none']);
+  return{main,tip:tipData(`Bhava ${h} · ${SF[hs]}`,ln)};
+}
+
+/* ===== matrix ===== */
+function renderMatrix(){
+  const box=document.getElementById('mx');
+  if(!STATE.main){box.innerHTML='<span class="note">Paste a chart.</span>';document.getElementById('degflow').innerHTML='';document.getElementById('mxlegend').innerHTML='';return;}
+  document.getElementById('degflow').innerHTML=degStrip();
+  const asc=STATE.main.lag.sign,seq=seqGPL();
+  // sources per lagna
+  const natal={},tran={};
+  ORDER.forEach(ab=>{const p=planet(ab);if(p){const gg=arudha(asc,p.sign);(natal[gg]=natal[gg]||[]).push(ab);}});
+  for(let s=0;s<12;s++){const gg=arudha(asc,s);(tran[gg]=tran[gg]||[]).push(SA[s]);}
+  let head='<tr><th class="rh"></th>';
+  seq.forEach((g,ci)=>{const nt=natal[g]?natal[g].join(' '):'',tr=(tran[g]||[]).join('/');
+    const ln=[['House',houseOfSign(asc,g)+'H from Lagna']];
+    if(natal[g])ln.push(['Natal grahas',natal[g].map(a=>FULLNAME[a]).join(', ')]);
+    if(tran[g])ln.push(['Transit signs',tran[g].map(s=>SF[SA.indexOf(s)]).join(', ')]);
+    head+=`<th class="${g===STATE.sel?'act':''}" data-tip="${tipData('GoPada '+SF[g],ln)}" onclick="setSel(${g})"><div class="mxsg">${SA[g]}</div><div class="mxh">${houseOfSign(asc,g)}H</div><div class="mxsrc">${nt?'◦'+nt:''} ${tr?'⇄'+tran[g][0]:''}</div></th>`;});
+  head+='</tr>';
+  let rows='';
+  for(let h=1;h<=12;h++){rows+=`<tr><td class="rh" data-tip="${tipData('Bhava '+h,[])}">${h}</td>`;
+    seq.forEach(g=>{const c=lpCell(g,h);
+      rows+=`<td class="${g===STATE.sel?'hl':''}" data-tip="${c.tip}"><span class="lp">${c.main}</span></td>`;});
+    rows+='</tr>';}
+  box.innerHTML=`<table class="mx"><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+  document.getElementById('mxlegend').innerHTML=`<span><b>9H</b> lord's bhava · <span class="conj" style="color:var(--acc)">/1.2L</span> conjunct lord · <span class="asp" style="color:#0e7a8f">/3LA/4LA</span> aspecting lords</span><span>★ Vipareet · ☄ combust lord</span><span>hover a bhava for lord, conjunctions, aspects, occupants &amp; flags</span>`;
+}
+
+/* ===== progression (both methods) ===== */
+function progPeriods(){
+  const asc=STATE.main.lag.sign,seq=seqGPL(),total=PROG.total,out=[];
+  if(PROG.mode==='JUP'){const ju=planet('Ju');if(!ju)return out;
+    const YMS=365.2425*86400000,startRing=(((ju.sign-asc)%6)+6)%6;
+    // hybrid: real Lahiri ingress dates where the birth date is covered, mean-motion fallback otherwise
+    if(PROG.birth&&PROG.birth.getTime()>=JUP_MIN&&PROG.birth.getTime()<JUP_MAX){
+      const bt=PROG.birth.getTime();
+      const future=JUP_ING.filter(x=>x.t>bt).map(x=>x.t); // real ingress instants after birth
+      let k=0,aStart=0;
+      while(aStart<total-1e-6){
+        let aEnd;
+        if(k<future.length){aEnd=(future[k]-bt)/YMS;} else {aEnd=aStart+JU_PER;} // fallback past table
+        out.push({aStart,aEnd:Math.min(aEnd,total),gpl:seq[(startRing+k)%6],juSign:(ju.sign+k)%12,src:k<future.length?'eph':'mean'});
+        k++;aStart=aEnd;
+      }
+    } else { // birth outside table -> pure mean motion
+      const degIn=ju.abs-ju.sign*30;let aStart=0,aEnd=(30-degIn)/30*JU_PER,k=0;
+      while(aStart<total-1e-6){out.push({aStart,aEnd:Math.min(aEnd,total),gpl:seq[(startRing+k)%6],juSign:(ju.sign+k)%12,src:'mean'});k++;aStart=aEnd;aEnd=aStart+JU_PER;}
+    }
+  }else for(let y=1;y<=total;y++)out.push({aStart:y-1,aEnd:y,gpl:seq[(PROG.startIdx+(y-1))%6]});
+  return out;
+}
+function curIdx(P){if(!PROG.birth)return -1;const age=(PROG.asOf-PROG.birth)/(365.2425*86400000);if(age<0)return -1;return P.findIndex(p=>age>=p.aStart&&age<p.aEnd);}
+function progMode(m){PROG.mode=m;renderProg();}
+function progStart(i){PROG.startIdx=i;renderProg();}
+function progRead(){const b=document.getElementById('pBirth').value,o=document.getElementById('pAsOf').value;
+  PROG.birth=b?new Date(b+'T00:00:00'):null;if(o)PROG.asOf=new Date(o+'T00:00:00');renderProg();}
+function progToday(){PROG.asOf=new Date();const P=progPeriods(),ci=curIdx(P);if(ci>=0)STATE.sel=P[ci].gpl;renderProg();buildChart();renderRail();}
+function renderProg(){
+  const ctl=document.getElementById('progCtl'),grid=document.getElementById('progGrid'),det=document.getElementById('progDetail');
+  if(!STATE.main){ctl.innerHTML='';grid.innerHTML='<span class="note">Paste a chart.</span>';det.innerHTML='';document.getElementById('progSub').textContent='';return;}
+  const asc=STATE.main.lag.sign,seq=seqGPL(),ju=planet('Ju'),P=progPeriods();
+  const age=PROG.birth?(PROG.asOf-PROG.birth)/(365.2425*86400000):null,ci=curIdx(P);
+  document.getElementById('progSub').textContent=PROG.mode==='JUP'?'Jupiter-anchored · one lagna per Jupiter sign':'fixed · one lagna per year';
+  // controls
+  const modePills=`<span class="pill ${PROG.mode==='FIX'?'on':''}" onclick="progMode('FIX')">Fixed 1-yr</span><span class="pill ${PROG.mode==='JUP'?'on':''}" onclick="progMode('JUP')">Jupiter-anchored</span>`;
+  let startInfo='';
+  if(PROG.mode==='FIX')startInfo=`<div class="arow" style="margin-top:6px"><span class="alab">Year 1 =</span>${seq.map((g,i)=>`<span class="pill ${i===PROG.startIdx?'on':''}" onclick="progStart(${i})">${SA[g]}<small>${g===asc?'La':houseOfSign(asc,g)+'H'}</small></span>`).join('')}</div>`;
+  else if(ju){const g0=arudha(asc,ju.sign);const eph=PROG.birth&&PROG.birth.getTime()>=JUP_MIN&&PROG.birth.getTime()<JUP_MAX;
+    startInfo=`<div class="note" style="margin-top:6px">Start = Jupiter natal <b>${SF[ju.sign]} ${fmtDM(ju.abs,ju.sign)}</b>${ju.ret?' ℞':''} → GoPada <b>${SF[g0]}</b> (${houseOfSign(asc,g0)}H) · ${eph?'real Lahiri ingress dates (1900–2080)':'mean motion ~'+JU_PER.toFixed(2)+' yr/sign (birth outside table)'}${eph?', mean-motion beyond 2080':''}.</div>`;}
+  ctl.innerHTML=`<div class="arow"><span class="alab">Method</span>${modePills}
+      <span class="alab" style="margin-left:8px">Birth</span><input type="date" id="pBirth" class="ain w88" value="${PROG.birth?toISO(PROG.birth):''}" onchange="progRead()">
+      <span class="alab" style="margin-left:4px">As of</span><input type="date" id="pAsOf" class="ain w88" value="${toISO(PROG.asOf)}" onchange="progRead()">
+      <button class="btn" onclick="progToday()">Today</button></div>${startInfo}`;
+  // cycle + now
+  const startRing=(PROG.mode==='JUP'&&ju)?(((ju.sign-asc)%6)+6)%6:PROG.startIdx;
+  let cyc='';for(let i=0;i<6;i++){const g=seq[(startRing+i)%6],isCur=ci>=0&&P[ci].gpl===g;cyc+=`${i?'<span class="sep">→</span>':''}<div class="cn ${i===0?'start':''} ${isCur?'cur':''}" onclick="setSel(${g})"><b>${SA[g]}</b><i>${i+1}</i></div>`;}
+  let now='';
+  if(ci>=0){const p=P[ci],cal=PROG.birth?', '+(PROG.birth.getFullYear()+Math.floor(p.aStart)):'';now=`<div class="nowline">Now — age <b>${Math.floor(age)}</b>${cal}: operating <b>${SF[p.gpl]}</b> (${houseOfSign(asc,p.gpl)}H)${PROG.mode==='JUP'?` · Jupiter in <b>${SA[p.juSign]}</b>`:''}.</div>`;}
+  else if(PROG.birth)now='<div class="note" style="margin:4px 0">As-of is outside the span.</div>';
+  // grid
+  let g='';P.forEach((p,idx)=>{const yr=PROG.birth?(PROG.birth.getFullYear()+Math.floor(p.aStart)):null;
+    const ln=[['GoPada',`${SF[p.gpl]} (${houseOfSign(asc,p.gpl)}H)`],['Age',`${p.aStart.toFixed(1)} – ${p.aEnd.toFixed(1)}`]];
+    if(yr)ln.push(['Year',String(yr)]);
+    if(p.juSign!=null)ln.push(['Jupiter in',SF[p.juSign]]);
+    ln.push(['Source',p.src==='mean'?'mean-motion (beyond 2080)':p.src==='eph'?'real Lahiri ingress':'fixed 1-year']);
+    g+=`<div class="yrcell ${p.gpl===STATE.sel?'own':''} ${idx===ci?'cur':''}" onclick="setSel(${p.gpl})" data-tip="${tipData('GoPada '+SF[p.gpl],ln)}"><span>${PROG.birth?('a'+Math.floor(p.aStart)):('y'+(idx+1))}</span><span class="ys">${SA[p.gpl]}</span></div>`;});
+  grid.innerHTML=`<div class="cyc">${cyc}</div>${now}<div class="ttl2" style="margin-top:6px">Age grid <span class="sub">click a lagna to highlight its years (${SF[STATE.sel]})</span></div><div class="yrgrid">${g}</div>`;
+  // detail (single lagna, mini)
+  det.innerHTML=bhavaMini(STATE.sel);
+}
+
+/* ===== mini bhava table ===== */
+function bhavaMini(L){
+  const asc=STATE.main.lag.sign,h0=houseOfSign(asc,L);
+  const P=progPeriods(),hits=P.filter(p=>p.gpl===L).map(p=>PROG.birth?(PROG.birth.getFullYear()+Math.floor(p.aStart)):('a'+Math.floor(p.aStart)));
+  let rows='';
+  for(let h=1;h<=12;h++){const hs=signOfHouse(L,h),c=lpCell(L,h);
+    rows+=`<tr><td class="bh">${h} <span style="color:var(--mut)">${SA[hs]}</span></td><td class="lp" data-tip="${c.tip}">${c.main}</td></tr>`;}
+  return `<div class="dhead"><span class="dg2">${SF[L]}</span><span class="dm">${L===asc?'birth lagna':'GoPada'} · <b>${h0}H</b> · lord <b>${LORD[L]}</b></span></div>
+    <div class="note" style="margin-bottom:6px">${PROG.mode==='JUP'?'Jupiter mode':'Fixed mode'} · activates <b>${hits.length}×</b>${hits.length?' at '+hits.slice(0,6).join(', ')+(hits.length>6?' …':''):''}</div>
+    <table class="bmini"><thead><tr><th>Bhava</th><th>Lord's bhava, conjunctions &amp; aspects</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="note" style="margin-top:6px">Hover a row for sign, lord, occupants and flags. Occupants are visible in the D1 chart, recast to this lagna.</div>`;
+}
+
+/* ===== panchanga ===== */
+function panchStrip(){
+  const p=STATE.panch||{};const bits=[];
+  if(p.date)bits.push(`<b>${p.date.replace(/\s*\d{1,2}:\d{2}.*/,'')}</b>`);
+  if(p.weekday)bits.push(p.weekday);if(p.tithi)bits.push('Tithi <span>'+p.tithi+'</span>');
+  if(p.nak)bits.push('Nak <span>'+p.nak+'</span>');if(p.yoga)bits.push('Yoga <span>'+p.yoga+'</span>');
+  if(p.karana)bits.push('Karana <span>'+p.karana+'</span>');if(p.lunar)bits.push(p.lunar);
+  const hm=s=>s.split(':').slice(0,2).join(':');if(p.sr&&p.ss)bits.push('\u2600 '+hm(p.sr)+'\u2013'+hm(p.ss));
+  document.getElementById('panchbar').innerHTML=bits.length?`<div class="panchbar">${bits.join('<i>·</i>')}</div>`:'';
+}
+
+/* ===== lagna focus ===== */
+function bType(b){return [1,5,9].includes(b)?['trikona','vg']:[4,7,10].includes(b)?['kendra','g']:[2,11].includes(b)?['dhana','g']:b===3?['upachaya','n']:[6,8,12].includes(b)?['dusthana','vb']:['','n'];}
+function fFlags(ab){return tags(ab).map(t=>`<sup style="${t==='C'?'color:#b91c1c':t==='GY'?'color:#c2410c':'color:#151a26'}">${t==='MB'?'\u271d':t}</sup>`).join('');}
+function planetTag(p,L){
+  const ls=lordshipsFrom(p.abbr,L),code=ls.length?ls.join('.')+'L':p.abbr;
+  const dig=EXLT[p.abbr]===p.sign?'\u2191':DEBL[p.abbr]===p.sign?'\u2193':(OWN[p.abbr]||[]).includes(p.sign)?'\u2218':'';
+  const np=nakPada(p.abs),ff=flagsFull(p.abbr);
+  const ln=[['Position',`${fmtDM(p.abs,p.sign)} ${SF[p.sign]} \u00b7 ${houseOfSign(L,p.sign)}H`],['Nakshatra',`${np.nak} (pada ${np.pada})`]];
+  if(ls.length)ln.push(['Lord of',ls.join('.')+'H']);
+  if(ff)ln.push(['Flags',ff]);
+  return `<span class="ptag ${tags(p.abbr).includes('C')?'cmb':''}" data-tip="${tipData(FULLNAME[p.abbr],ln)}"><b class="b ${PCLASS[p.abbr]}">${p.abbr}${dig}${p.ret?'\u211e':''}</b> <i>${code}</i>${fFlags(p.abbr)}</span>`;
+}
+function addA(m,ab,rel){if(!m.has(ab))m.set(ab,new Set());m.get(ab).add(rel);}
+function lagnaPatterns(L,lord,lp){
+  const out=[];if(!lp)return out;
+  const b=houseOfSign(L,lp.sign);
+  if([1,5,9].includes(b))out.push({txt:`1L in trikona (${b}H) \u2014 strengthens the lagna`,cls:'good'});
+  else if([4,7,10].includes(b))out.push({txt:`1L in kendra (${b}H) \u2014 stabilises the lagna`,cls:'good'});
+  else if([6,8,12].includes(b))out.push({txt:`1L in dusthana (${b}H) \u2014 affliction to the lagna`,cls:'bad'});
+  else if([2,11].includes(b))out.push({txt:`1L in dhana (${b}H)`,cls:''});
+  else out.push({txt:`1L in ${b}H`,cls:''});
+  if(EXLT[lord]===lp.sign)out.push({txt:'1L exalted \u2014 very strong',cls:'good'});
+  if(DEBL[lord]===lp.sign)out.push({txt:'1L debilitated \u2014 weak',cls:'bad'});
+  if((OWN[lord]||[]).includes(lp.sign))out.push({txt:'1L in own sign \u2014 strong',cls:'good'});
+  if(tags(lord).includes('C'))out.push({txt:'1L combust \u2014 weakened',cls:'bad'});
+  if(tags(lord).includes('MB'))out.push({txt:'1L at Mrityu Bhaga',cls:'bad'});
+  if(lp.ret)out.push({txt:'1L retrograde',cls:''});
+  const assoc=new Map();
+  planetsInSign(lp.sign).filter(x=>x.abbr!==lord).forEach(x=>addA(assoc,x.abbr,'conjunct'));
+  STATE.main.pl.filter(x=>x.sign!==lp.sign&&aspectsSign(x,lp.sign)).forEach(x=>addA(assoc,x.abbr,'aspected by'));
+  assoc.forEach((v,ab)=>{const ls=lordshipsFrom(ab,L),rel=[...v].join(' & ');
+    let tag='',cls='';
+    if(ls.some(x=>[5,9].includes(x))){tag='trikona lord \u2014 Raja-yoga link';cls='good';}
+    else if(ls.some(x=>[2,11].includes(x))){tag='dhana lord \u2014 wealth link';cls='good';}
+    else if(ls.some(x=>[6,8,12].includes(x))){tag='dusthana lord \u2014 affliction';cls='bad';}
+    if(ls.some(x=>[2,7].includes(x))&&!/afflict/.test(tag))tag=(tag?tag+' \u00b7 ':'')+'maraka lord';
+    out.push({txt:`1L ${rel} ${FULLNAME[ab]}${ls.length?' ('+ls.join('.')+'L)':''}${tag?' \u2014 '+tag:''}`,cls});
+  });
+  return out;
+}
+function focusBlock(L){
+  const asc=STATE.main.lag.sign,lord=LORD[L],lp=planet(lord);
+  const head=`<div class="lbhead">${SF[L]} <span>${L===asc?'birth lagna':houseOfSign(asc,L)+'H from Asc'}</span></div>`;
+  let l1;
+  if(lp){const bt=bType(houseOfSign(L,lp.sign)),c1=lpCell(L,1);
+    const dig=EXLT[lord]===lp.sign?'exalt':DEBL[lord]===lp.sign?'debil':(OWN[lord]||[]).includes(lp.sign)?'own':'';
+    l1=`<div class="lbrow"><b>1L</b> <b class="b ${PCLASS[lord]}">${lord}</b> <span class="lp">${c1.main}</span> <span class="fmut">${bt[0]||''}${dig?' \u00b7 '+dig:''}${lp.ret?' \u00b7 \u211e':''}</span></div>`;
+  }else l1=`<div class="lbrow"><b>1L</b> ${lord} (node)</div>`;
+  const occ=planetsInSign(L).map(x=>planetTag(x,L)).join(' ')||'<span class="note">\u2014</span>';
+  const asp=STATE.main.pl.filter(x=>x.sign!==L&&aspectsSign(x,L)).map(x=>lordCode(x.abbr,L,'LA')).join('/')||'<span class="note">\u2014</span>';
+  const h1=`<div class="lbrow"><b>1H occ</b> ${occ}</div><div class="lbrow"><b>1H asp</b> <span class="lp" style="color:#0e7a8f">${asp}</span></div>`;
+  const bhh=L%3===0?11:L%3===1?9:7,bl=LORD[signOfHouse(L,bhh)],blp=planet(bl);
+  const bn=[];if(blp){if(lp&&blp.sign===lp.sign)bn.push('conj 1L');if(lp&&aspectsSign(blp,lp.sign))bn.push('asp 1L');if(blp.sign===L)bn.push('in 1H');if(aspectsSign(blp,L))bn.push('asp 1H');}
+  const bd=`<div class="lbrow"><b>Badhaka</b> ${bhh}H \u00b7 <b class="b ${PCLASS[bl]}">${bl}</b> <span class="lp">${lpCell(L,bhh).main}</span>${bn.length?` <span style="color:#b91c1c">(${bn.join(', ')})</span>`:''}</div>`;
+  const pats=lagnaPatterns(L,lord,lp);
+  const pc=`<div class="lbpat">${pats.map(p=>`<div class="pat ${p.cls||''}">${p.txt}</div>`).join('')}</div>`;
+  return `<div class="lblock ${L===STATE.sel?'on':''}">${head}${l1}${h1}${bd}${pc}</div>`;
+}
+function noteTags(L,lord,lp){
+  const t=[];if(!lp)return t;const b=houseOfSign(L,lp.sign);
+  if([1,5,9].includes(b))t.push(['trikona','g']);else if([4,7,10].includes(b))t.push(['kendra','g']);else if([6,8,12].includes(b))t.push(['dusthana','b']);else if([2,11].includes(b))t.push(['dhana','g']);
+  if(EXLT[lord]===lp.sign)t.push(['exalt','g']);if(DEBL[lord]===lp.sign)t.push(['debil','b']);if((OWN[lord]||[]).includes(lp.sign))t.push(['own','g']);
+  if(tags(lord).includes('C'))t.push(['1L combust','b']);if(tags(lord).includes('MB'))t.push(['1L MB','b']);if(lp.ret)t.push(['1L \u211e','']);
+  const bhh=L%3===0?11:L%3===1?9:7,bl=LORD[signOfHouse(L,bhh)],blp=planet(bl);
+  if(blp&&((blp.sign===lp.sign)||aspectsSign(blp,lp.sign)||blp.sign===L||aspectsSign(blp,L)))t.push(['badhaka hits lagna','b']);
+  return t;
+}
+function renderFocus(){
+  const box=document.getElementById('focusBody');if(!box)return;
+  const pills=document.getElementById('focusPills');if(pills)pills.innerHTML='';
+  if(!STATE.main){box.innerHTML='<span class="note">Paste a chart.</span>';return;}
+  const asc=STATE.main.lag.sign,seq=seqGPL();
+  const rows=seq.map(g=>{
+    const lord=LORD[g],lp=planet(lord);
+    const l1=lp?`<b class="b ${PCLASS[lord]}">${lord}</b> ${lpCell(g,1).main}`:`${lord}`;
+    const occ=planetsInSign(g).map(x=>planetTag(x,g)).join(' ')||'<span class="note">\u2014</span>';
+    const asp=STATE.main.pl.filter(x=>x.sign!==g&&aspectsSign(x,g)).map(x=>lordCode(x.abbr,g,'LA')).join('/')||'<span class="note">\u2014</span>';
+    const bhh=g%3===0?11:g%3===1?9:7,bl=LORD[signOfHouse(g,bhh)];
+    const bd=`${bhh}H <b class="b ${PCLASS[bl]}">${bl}</b> ${lpCell(g,bhh).main}`;
+    const nt=noteTags(g,lord,lp).map(x=>`<span class="ntag ${x[1]}">${x[0]}</span>`).join(' ');
+    return `<tr class="clk ${g===STATE.sel?'on':''}" onclick="setSel(${g})"><td class="sgn-b" style="white-space:nowrap">${SA[g]} <span class="note">${g===asc?'La':houseOfSign(asc,g)+'H'}</span></td><td class="lp">${l1}</td><td>${occ}</td><td class="lp" style="color:#0e7a8f">${asp}</td><td class="lp">${bd}</td><td>${nt}</td></tr>`;
+  }).join('');
+  box.innerHTML=`<div style="overflow-x:auto"><table class="fsum cheat"><thead><tr><th>Lagna</th><th>1L (lord \u00b7 bhava/conj/asp)</th><th>1H occ</th><th>1H asp</th><th>Badhaka \u00b7 badhakesh</th><th>Notes</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+/* ===== selection & orchestration ===== */
+function renderCur(){if(STATE.tab==='LAG')renderMatrix();else if(STATE.tab==='PROG')renderProg();else renderFocus();}
+function setSel(g){STATE.sel=g;buildChart();renderRail();renderCur();}
+function renderAll(){FLAGS=STATE.main?computeFlags():{};KAR=STATE.main?computeKarakas():{};buildChart();renderRail();panchStrip();renderMatrix();renderProg();renderFocus();}
+function showTab(t){STATE.tab=t;['LAG','PROG','FOCUS'].forEach(k=>{document.getElementById('t'+k).classList.toggle('on',k===t);document.getElementById('view'+k).style.display=k===t?'':'none';});renderCur();}
+function parseAll(){
+  const d=parseJHora(document.getElementById('jh').value);
+  STATE.panch=d.panch||{};if(d.date)STATE.panch.date=d.date;
+  const bd=parseDate(d.date);if(bd)PROG.birth=bd;
+  if(!d.lag){STATE.main=null;renderAll();document.getElementById('lagInfo').textContent=bd?'DOB read · need graha block':'no chart';toast(bd?'Panchanga & DOB read — paste the Body Longitudes block too':'No Lagna found');return;}
+  STATE.main=d;STATE.sel=d.lag.sign;
+  document.getElementById('lagInfo').textContent=`${SF[d.lag.sign]} asc · ${d.pl.length} grahas`;
+  renderAll();closeData();
+}
+const SAMPLE=`Date: January 20, 2029
+Time: 09:15:00
+Lunar Yr-Mo:   Dundubhi - Jyeshtha
+Tithi:         Sukla Shashthi (Ve) (80.66% left)
+Vedic Weekday: Thursday (Ju)
+Nakshatra:     Pushyami (Sa) (13.67% left)
+Yoga:          Dhruva (Ke) (94.75% left)
+Karana:        Kaulava (Ma) (61.32% left)
+Sunrise:       5:32:26
+Sunset:        18:25:40
+Body              Longitude        Nakshatra Pada Rasi Navamsa
+Lagna             25 Cp 02' 37.49" Dhan      1    Cp   Le
+Sun - MK          12 Ta 31' 23.79" Rohi      1    Ta   Ar
+Moon - BK         14 Cn 50' 38.06" Push      4    Cn   Sc
+Mars - PK          8 Vi 18' 11.83" UPha      4    Vi   Pi
+Mercury (R) - AmK 20 Ta 00' 45.43" Rohi      4    Ta   Cn
+Jupiter (R) - GK   8 Li 15' 00.54" Swat      1    Li   Sg
+Venus - DK         2 Ar 48' 05.66" Aswi      1    Ar   Ar
+Saturn (R) - AK   22 Vi 17' 27.04" Hast      4    Vi   Cn
+Rahu              20 Ge 18' 33.32" Puna      1    Ge   Ar
+Ketu              20 Sg 18' 33.32" PSha      3    Sg   Li`;
+function loadSample(){document.getElementById('jh').value=SAMPLE;parseAll();}
+function openData(){document.getElementById('jh').value='';document.getElementById('dataModal').classList.add('open');}
+function closeData(){document.getElementById('dataModal').classList.remove('open');}
+function help(){document.getElementById('help').classList.toggle('open');}
+function exportFocusImage(){
+  const el=document.getElementById('focusBody');
+  if(!el||!window.html2canvas){toast('Image library not loaded (needs internet)');return;}
+  toast('Rendering image…');
+  html2canvas(el,{scale:2,backgroundColor:'#ffffff'}).then(c=>{const a=document.createElement('a');a.download='six_lagna_cheatsheet.png';a.href=c.toDataURL('image/png');a.click();}).catch(()=>toast('Export failed'));
+}
+let tt;function toast(m){let t=document.getElementById('_t');if(!t){t=document.createElement('div');t.id='_t';t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#151a26;color:#fff;padding:8px 16px;border-radius:20px;font-size:12px;z-index:9999;opacity:0;transition:.2s';document.body.appendChild(t);}t.textContent=m;t.style.opacity='1';clearTimeout(tt);tt=setTimeout(()=>t.style.opacity='0',1800);}
+buildChart();openData();
+</script>
+</body>
+</html>
